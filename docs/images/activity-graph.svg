@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="title desc">
+  <title id="title">Animated FAQ chatbot activity illustration</title>
+  <desc id="desc">A purple activity line draws across a seven day chart while topic bars rise into view.</desc>
+  <defs>
+    <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6d5dfc" stop-opacity=".28"/><stop offset="1" stop-color="#6d5dfc" stop-opacity="0"/></linearGradient>
+    <style>
+      .line{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.2s ease-out forwards}
+      .point{transform-box:fill-box;transform-origin:center;animation:pop .45s ease-out both}
+      .bar{transform-box:fill-box;transform-origin:left;animation:grow .7s ease-out both}
+      @keyframes draw{to{stroke-dashoffset:0}} @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+      @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;stroke-dashoffset:0!important;transform:none!important}}
+    </style>
+  </defs>
+  <rect width="760" height="220" rx="18" fill="#f8f9ff"/>
+  <text x="28" y="34" fill="#172554" font-family="Arial,sans-serif" font-size="16" font-weight="700">Conversation activity</text>
+  <text x="28" y="55" fill="#64748b" font-family="Arial,sans-serif" font-size="11">Illustrative view · messages across the last seven days</text>
+  <g stroke="#e2e8f0" stroke-width="1"><path d="M28 85H500M28 120H500M28 155H500"/></g>
+  <path d="M32 147 C85 145 92 120 145 128 S205 92 260 110 S325 80 380 103 S440 65 496 79 L496 155 L32 155Z" fill="url(#fill)"/>
+  <path class="line" d="M32 147 C85 145 92 120 145 128 S205 92 260 110 S325 80 380 103 S440 65 496 79" fill="none" stroke="#5b4df5" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#5b4df5" stroke="white" stroke-width="3">
+    <circle class="point" style="animation-delay:.3s" cx="32" cy="147" r="6"/><circle class="point" style="animation-delay:.55s" cx="145" cy="128" r="6"/><circle class="point" style="animation-delay:.8s" cx="260" cy="110" r="6"/><circle class="point" style="animation-delay:1.05s" cx="380" cy="103" r="6"/><circle class="point" style="animation-delay:1.3s" cx="496" cy="79" r="6"/>
+  </g>
+  <text x="28" y="178" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Mon</text><text x="143" y="178" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Tue</text><text x="258" y="178" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Wed</text><text x="374" y="178" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Thu</text><text x="487" y="178" fill="#64748b" font-family="Arial,sans-serif" font-size="10">Fri</text>
+  <path d="M540 62V178" stroke="#e2e8f0"/>
+  <text x="562" y="75" fill="#172554" font-family="Arial,sans-serif" font-size="13" font-weight="700">Question topics</text>
+  <text x="562" y="102" fill="#64748b" font-family="Arial,sans-serif" font-size="11">Projects</text><rect x="620" y="93" width="105" height="9" rx="5" fill="#e8e7ff"/><rect class="bar" style="animation-delay:.25s" x="620" y="93" width="78" height="9" rx="5" fill="#635bfa"/>
+  <text x="562" y="130" fill="#64748b" font-family="Arial,sans-serif" font-size="11">GitHub</text><rect x="620" y="121" width="105" height="9" rx="5" fill="#e8e7ff"/><rect class="bar" style="animation-delay:.45s" x="620" y="121" width="57" height="9" rx="5" fill="#8b7dfa"/>
+  <text x="562" y="158" fill="#64748b" font-family="Arial,sans-serif" font-size="11">LinkedIn</text><rect x="620" y="149" width="105" height="9" rx="5" fill="#e8e7ff"/><rect class="bar" style="animation-delay:.65s" x="620" y="149" width="38" height="9" rx="5" fill="#aa9dfb"/>
+</svg>
+
