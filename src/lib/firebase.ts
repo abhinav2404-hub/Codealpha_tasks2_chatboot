@@ -10,7 +10,10 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp({
+  ...firebaseConfig,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+});
 export const auth = getAuth(app);
 
 export const googleAuthProvider = new GoogleAuthProvider();

@@ -113,6 +113,7 @@ FAQ similarity uses normalized words, unigram and bigram terms, TF-IDF weighting
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | For AI answers | Gemini access for question evaluation and answer generation. |
+| `VITE_FIREBASE_API_KEY` | For Firebase sign-in | Firebase web API key read at build time and included in the browser bundle. Restrict it to your app domains and required APIs in Google Cloud; it is public client configuration, not a server secret. |
 | `SQL_HOST` | Yes | PostgreSQL host; local default is `127.0.0.1`. |
 | `SQL_DB_NAME` | Yes | Database name. |
 | `SQL_USER`, `SQL_PASSWORD` | Yes at runtime | App database credentials. |
@@ -122,7 +123,7 @@ FAQ similarity uses normalized words, unigram and bigram terms, TF-IDF weighting
 | `NODE_ENV` | No | Set to `production` to serve the built frontend. |
 | `DISABLE_HMR` | No | Set to `true` to disable Vite hot reload and file watching. |
 
-Keep real credentials in `.env` or your hosting provider’s secret store. Do not commit them.
+Keep server credentials in `.env` or your hosting provider’s secret store. Set `VITE_FIREBASE_API_KEY` in the local `.env` before starting or building. It is public in the browser bundle, so restrict its allowed domains and APIs in Google Cloud; do not commit its value.
 
 ## Useful commands
 
