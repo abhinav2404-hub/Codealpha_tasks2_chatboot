@@ -49,19 +49,43 @@ const decisionsAi = new GoogleGenAI({
 });
 
 const authAttempts = new Map<string, number[]>();
+const chatAttempts = new Map<string, number[]>();
 const AUTH_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_MAX_ATTEMPTS = 15;
+const CHAT_WINDOW_MS = 60 * 1000;
+const CHAT_MAX_REQUESTS = 30;
+const AUTH_MAX_TRACKED_IPS = 10_000;
 
-function checkAuthRateLimit(ip: string): boolean {
+function checkRateLimit(
+  attempts: Map<string, number[]>,
+  key: string,
+  windowMs: number,
+  maxAttempts: number,
+): boolean {
   const now = Date.now();
-  const recent = (authAttempts.get(ip) ?? []).filter((ts) => now - ts < AUTH_WINDOW_MS);
-  if (recent.length >= AUTH_MAX_ATTEMPTS) {
-    authAttempts.set(ip, recent);
+  const recent = (attempts.get(key) ?? []).filter((ts) => now - ts < windowMs);
+  if (recent.length === 0) {
+    attempts.delete(key);
+  } else {
+    attempts.set(key, recent);
+  }
+
+  if (recent.length >= maxAttempts) {
     return false;
   }
+
+  if (!attempts.has(key) && attempts.size >= AUTH_MAX_TRACKED_IPS) {
+    const oldestKey = attempts.keys().next().value;
+    if (oldestKey) attempts.delete(oldestKey);
+  }
+
   recent.push(now);
-  authAttempts.set(ip, recent);
+  attempts.set(key, recent);
   return true;
+}
+
+function checkAuthRateLimit(ip: string) {
+  return checkRateLimit(authAttempts, ip, AUTH_WINDOW_MS, AUTH_MAX_ATTEMPTS);
 }
 
 async function resolveDatabaseUser(authUser: AuthenticatedUser) {
@@ -169,6 +193,18 @@ const CLARITY_CRITERIA = [
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
 
   app.post('/api/auth/signup', async (req, res) => {
@@ -374,6 +410,9 @@ async function startServer() {
     }
     if (rawMessage.length > 1000) {
       return res.status(400).json({ error: 'Question must be 1,000 characters or fewer.' });
+    }
+    if (!checkRateLimit(chatAttempts, req.authUser!.uid, CHAT_WINDOW_MS, CHAT_MAX_REQUESTS)) {
+      return res.status(429).json({ error: 'You are sending messages too quickly. Please wait a minute and try again.' });
     }
 
     try {

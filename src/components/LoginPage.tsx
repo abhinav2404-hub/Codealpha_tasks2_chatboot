@@ -9,10 +9,12 @@ import {
   Lock,
   Mail,
   Phone,
+  Sparkles,
   User as UserIcon,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
+import { ChatInsights, type InsightMessage } from './ChatInsights';
 import {
   resetFirebasePassword,
   signInWithFirebaseEmail,
@@ -62,6 +64,7 @@ export function LoginPage({
   googleBusy,
   externalError,
 }: LoginPageProps) {
+  const reduceMotion = useReducedMotion();
   const [authAction, setAuthAction] = useState<'signin' | 'signup'>('signin');
   const [method, setMethod] = useState<'phone' | 'email'>('phone');
 
@@ -75,6 +78,29 @@ export function LoginPage({
   const [resetting, setResetting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const sampleInsights = useMemo<InsightMessage[]>(() => {
+    const now = new Date();
+    const dailyCounts = [2, 4, 3, 5, 2, 6, 4];
+    const topics = [
+      'project_tasks',
+      'github_submission',
+      'linkedin_requirements',
+      'certificate_support',
+    ];
+
+    return dailyCounts.flatMap((count, dayIndex) =>
+      Array.from({ length: count }, (_, messageIndex) => ({
+        role: messageIndex % 2 === 0 ? 'user' as const : 'assistant' as const,
+        topic: messageIndex % 2 === 1 ? topics[(dayIndex + messageIndex) % topics.length] : null,
+        createdAt: new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() - (dailyCounts.length - 1 - dayIndex),
+          10 + messageIndex,
+        ).toISOString(),
+      })),
+    );
+  }, []);
 
   const activeError = formError || externalError;
   const isBusy = submitting || googleBusy || resetting;
@@ -207,13 +233,26 @@ export function LoginPage({
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center overflow-y-auto bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 p-4 sm:p-8">
+    <div className="relative isolate flex flex-1 items-center justify-center overflow-x-hidden overflow-y-auto bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 p-4 sm:p-8">
       <motion.div
-        initial={{ opacity: 0, y: 14, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.28, ease: 'easeOut' }}
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-      >
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-1/4 h-64 w-64 rounded-full bg-indigo-200/40 blur-3xl"
+        animate={reduceMotion ? undefined : { x: [0, 24, 0], y: [0, 14, 0] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 bottom-1/4 h-64 w-64 rounded-full bg-violet-200/35 blur-3xl"
+        animate={reduceMotion ? undefined : { x: [0, -18, 0], y: [0, -20, 0] }}
+        transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <div className="relative z-10 grid w-full max-w-5xl items-center gap-6 sm:grid-cols-2">
+        <motion.div
+          initial={{ opacity: 0, y: 14, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
+          className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        >
         {/* Header */}
         <div className="text-center">
           <motion.div
@@ -547,7 +586,35 @@ export function LoginPage({
           )}
           <span>Sign in with Google</span>
         </motion.button>
-      </motion.div>
+        </motion.div>
+
+        <motion.aside
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, delay: 0.12, ease: 'easeOut' }}
+          className="mx-auto w-full max-w-md space-y-3 sm:max-w-none"
+          aria-label="Sample chat analytics"
+        >
+          <div className="px-1">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Chat at a glance
+            </div>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
+              Helpful answers, in motion
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+              Explore the kinds of internship questions the chatbot can help with.
+            </p>
+          </div>
+          <ChatInsights
+            messages={sampleInsights}
+            title="Sample activity"
+            caption="Demo data"
+            note="Illustrative only — this is not your chat history."
+          />
+        </motion.aside>
+      </div>
     </div>
   );
 }

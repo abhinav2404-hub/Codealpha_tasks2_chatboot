@@ -3,8 +3,20 @@ import { promisify } from 'node:util';
 
 const scryptAsync = promisify(crypto.scrypt);
 
+const configuredSessionSecret = process.env.SESSION_SECRET?.trim();
+if (
+  process.env.NODE_ENV === 'production' &&
+  (!configuredSessionSecret ||
+    configuredSessionSecret.length < 32 ||
+    configuredSessionSecret.startsWith('replace_with_'))
+) {
+  throw new Error(
+    'Set SESSION_SECRET to a persistent random value of at least 32 characters in production.',
+  );
+}
+
 const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+  configuredSessionSecret || crypto.randomBytes(32).toString('hex');
 
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 

@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type AuthSession, LoginPage } from './components/LoginPage';
+import { ChatInsights } from './components/ChatInsights';
 import { CODEALPHA_FAQS } from './data/faqs';
 import { auth, signInWithGooglePopup } from './lib/firebase';
 
@@ -329,6 +330,8 @@ export default function App() {
       </div>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <ChatInsights messages={messages} />
+
         <div>
           <div className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
             Projects & Tasks
