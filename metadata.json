@@ -1,0 +1,6 @@
+{
+  "name": "Python NLP FAQ Chatbot Internship Project",
+  "description": "A beginner-friendly complete FAQ chatbot project built with NLTK, scikit-learn TF-IDF, and Streamlit for internship tasks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
